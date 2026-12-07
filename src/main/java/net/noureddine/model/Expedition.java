@@ -1,20 +1,20 @@
 package net.noureddine.model;
-
+import net.noureddine.observer.Observateur;
+import net.noureddine.observer.Sujet;
+import java.util.ArrayList;
+import java.util.List;
 
 
 import net.noureddine.decorator.TronconTarifiable;
 import net.noureddine.state.EtatExpedition;
 import net.noureddine.state.Preparation;
 
-import java.util.ArrayList;
-import java.util.List;
-
-public class Expedition {
+public class Expedition implements Sujet {
 
     private Colis colis;
 
     private List<TronconTarifiable> itineraire = new ArrayList<>();
-
+    private List<Observateur> observateurs = new ArrayList<>();
     private EtatExpedition etat = new Preparation();
 
     public Expedition(Colis colis) {
@@ -55,7 +55,17 @@ public class Expedition {
     }
 
     public void changerEtat(EtatExpedition nouvelEtat) {
+
+        String ancienEtat = etat.getNom();
+
         this.etat = nouvelEtat;
+
+        String nouveauEtat = etat.getNom();
+
+        notifierObservateurs(
+                "Expedition " + colis.getReference()
+                        + " : " + ancienEtat + " -> " + nouveauEtat
+        );
     }
 
     public double estimerCout() {
@@ -80,4 +90,23 @@ public class Expedition {
     public Colis getColis() {
         return colis;
     }
+    @Override
+    public void ajouterObservateur(Observateur observateur) {
+        observateurs.add(observateur);
+    }
+
+    @Override
+    public void supprimerObservateur(Observateur observateur) {
+        observateurs.remove(observateur);
+    }
+
+    @Override
+    public void notifierObservateurs(String message) {
+        for (Observateur observateur : observateurs) {
+            observateur.notifier(message);
+        }
+    }
+
+
+
 }
