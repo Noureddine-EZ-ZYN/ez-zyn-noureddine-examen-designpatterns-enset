@@ -1,10 +1,9 @@
 package net.noureddine;
-
-import net.noureddine.adapter.AdaptateurTarif;
-import net.noureddine.adapter.AncienCalculateur;
 import net.noureddine.decorator.ManutentionSpeciale;
 import net.noureddine.decorator.SuiviRenforce;
 import net.noureddine.decorator.TronconTarifiable;
+import net.noureddine.model.Colis;
+import net.noureddine.model.Expedition;
 import net.noureddine.model.Site;
 import net.noureddine.model.Troncon;
 import net.noureddine.strategy.TarifExpress;
@@ -16,27 +15,28 @@ public class Main {
 
         Site casa = new Site("S1", "Casablanca", "DEPOT");
         Site rabat = new Site("S2", "Rabat", "CENTRE_TRI");
+        Site fes = new Site("S3", "Fès", "RELAIS");
 
-        Troncon troncon = new Troncon(
-                casa,
-                rabat,
-                100,
-                new TarifStandard()
-        );
+        Colis colis = new Colis("C001", 10);
 
-        System.out.println("===== SANS OPTION =====");
-        System.out.println(troncon.calculerCout(10) + " DH");
+        Troncon t1 = new Troncon(casa, rabat, 100, new TarifStandard());
+        Troncon t2 = new Troncon(rabat, fes, 200, new TarifExpress());
 
-        System.out.println("\n===== AVEC SUIVI RENFORCE =====");
-        TronconTarifiable suivi = new SuiviRenforce(troncon);
-        System.out.println(suivi.calculerCout(10) + " DH");
+        TronconTarifiable option1 = new SuiviRenforce(t1);
+        TronconTarifiable option2 = new ManutentionSpeciale(t2);
 
-        System.out.println("\n===== AVEC LES DEUX OPTIONS =====");
-        TronconTarifiable deuxOptions =
-                new ManutentionSpeciale(
-                        new SuiviRenforce(troncon)
-                );
+        Expedition expedition = new Expedition(colis);
 
-        System.out.println(deuxOptions.calculerCout(10) + " DH");
+        expedition.ajouterTroncon(option1);
+        expedition.ajouterTroncon(option2);
+
+        System.out.println("Etat : " + expedition.getEtat());
+        System.out.println("Cout : " + expedition.estimerCout() + " DH");
+
+        expedition.expedier();
+        System.out.println("Etat : " + expedition.getEtat());
+
+        expedition.confirmerLivraison();
+        System.out.println("Etat : " + expedition.getEtat());
     }
 }
