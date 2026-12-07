@@ -1,9 +1,10 @@
 package net.noureddine.model;
 
 
+import net.noureddine.decorator.TronconTarifiable;
 import net.noureddine.strategy.PolitiqueTarifaire;
 
-public class Troncon {
+public class Troncon implements TronconTarifiable {
 
     private Site depart;
     private Site arrivee;
